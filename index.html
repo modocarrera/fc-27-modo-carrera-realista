@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FAIR PLAY LEVANTE</title>
+<title>modo carrerafc27</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&display=swap">
 <style>
 :root{
@@ -248,6 +248,33 @@ dialog.wide{width:min(94vw,480px); max-height:92vh; overflow:auto}
 .statb:hover{color:var(--ink)}
 .statb:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
 .mvtop .link{margin-left:auto; padding:4px 12px; min-height:32px}
+.teambtns{display:flex; flex-direction:column; gap:10px}
+.objhead{margin:0; padding:12px 16px 6px; font-weight:700}
+.kind.pend{background:var(--hover)}
+.objrow{display:flex; align-items:flex-start; gap:12px; padding:10px 0; border-top:1px solid var(--line); cursor:pointer}
+.objrow:first-child{border-top:0}
+.objrow input{width:22px; height:22px; flex:none; margin:2px 0 0; padding:0; accent-color:var(--accent)}
+.objrow b{display:block}
+.objrow small{display:block; color:var(--muted); font-size:.85rem}
+.verdict{margin:12px 0 0; padding:12px 14px; border-radius:12px; font-weight:700; font-size:1.05rem; text-align:center}
+.verdict:empty{display:none}
+.verdict.enc{background:rgba(74,190,110,.3)}
+.verdict.con{background:rgba(120,200,120,.22)}
+.verdict.des{background:rgba(250,150,50,.32)}
+.verdict.eno{background:rgba(229,72,61,.28)}
+.top{flex-wrap:wrap}
+.topbtns{display:flex; align-items:center; gap:8px}
+#teamOther{margin-top:14px}
+.tutstep{margin:0; color:var(--muted); font-size:.85rem; font-weight:600}
+#tutTitle{margin:4px 0 0}
+.tutbar{height:6px; border-radius:6px; background:var(--line); overflow:hidden; margin:10px 0 14px}
+.tutbar i{display:block; height:100%; width:0; background:var(--grad); transition:width .25s}
+@media (prefers-reduced-motion:reduce){ .tutbar i{transition:none} }
+.tutbody p{margin:0 0 10px; line-height:1.5}
+.tutskip{display:flex; align-items:center; margin:14px 0 0; font-size:.9rem; color:var(--muted); cursor:pointer}
+.tutskip input{width:18px; height:18px; padding:0; margin:0 8px 0 0; flex:none; accent-color:var(--accent)}
+#tut .dlgbar{flex-wrap:wrap}
+#tutOmit{margin-right:auto}
 .stats{margin:10px 2px 0; color:var(--muted); font-size:.92rem; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap}
 .bar{display:flex; gap:10px; margin-top:18px; flex-wrap:wrap}
 button.btn{
@@ -265,7 +292,7 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
 </head>
 <body>
 <main>
-  <div class="top"><h1>Sumador de números</h1><button class="gear" id="cfgOpen" type="button" aria-label="Ajustes" title="Ajustes">⚙︎</button></div>
+  <div class="top"><h1>Sumador de números</h1><div class="topbtns"><button class="link" id="tutOpen" type="button">Mostrar tutorial</button><button class="gear" id="cfgOpen" type="button" aria-label="Ajustes" title="Ajustes">⚙︎</button></div></div>
   <p class="sub">Escribe tus números y el total se calcula solo.</p>
   <div class="banner" id="banner" hidden><img id="bannerImg" alt="Imagen personalizada"></div>
   <div class="imgbar">
@@ -274,6 +301,39 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
   </div>
   <p class="imgnote" id="imgnote" role="status"></p>
   <input type="file" id="file" accept="image/*" hidden>
+  <dialog id="tut" class="wide" aria-labelledby="tutTitle">
+    <p class="tutstep" id="tutStep"></p>
+    <h2 id="tutTitle"></h2>
+    <div class="tutbar"><i id="tutFill"></i></div>
+    <div class="tutbody" id="tutBody"></div>
+    <label class="tutskip"><input type="checkbox" id="tutHide"> No mostrar al abrir la página</label>
+    <div class="dlgbar">
+      <button class="btn ghost" id="tutOmit" type="button">Omitir tutorial</button>
+      <button class="btn ghost" id="tutPrev" type="button">Anterior</button>
+      <button class="btn" id="tutNext" type="button">Siguiente</button>
+    </div>
+  </dialog>
+  <dialog id="team" aria-labelledby="teamTitle">
+    <h2 id="teamTitle">¿Qué equipo eres?</h2>
+    <p class="dlgtext">Elige tu equipo y te pongo los objetivos de la directiva. Si es otro, elige “Otro equipo”: no tendrá objetivos fijos.</p>
+    <div class="teambtns" id="teamBtns"></div>
+    <div id="teamOther" hidden>
+      <label class="dlglabel" for="teamName">Nombre de tu equipo</label>
+      <input id="teamName" type="text" autocomplete="off" placeholder="Equipo">
+      <p class="dlgerr" id="teamErr" role="alert"></p>
+      <div class="dlgbar"><button class="btn" id="teamOk" type="button">Continuar</button></div>
+    </div>
+  </dialog>
+  <dialog id="obj" class="wide" aria-labelledby="objTitle">
+    <h2 id="objTitle">Objetivos de la directiva</h2>
+    <p class="dlgtext" id="objPos"></p>
+    <div id="objList"></div>
+    <div class="verdict" id="objVerdict" role="status"></div>
+    <div class="dlgbar">
+      <button class="btn ghost" id="objNo" type="button">Cancelar</button>
+      <button class="btn" id="objSave" type="button">Terminar temporada</button>
+    </div>
+  </dialog>
   <dialog id="cfg" aria-labelledby="cfgTitle">
     <h2 id="cfgTitle">Ajustes</h2>
     <div class="cfgrow"><label for="cfgC1">Color 1 (izquierda)</label><input id="cfgC1" type="color" value="#1A3C8C"></div>
@@ -329,7 +389,7 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
     </div>
   </dialog>
   <dialog id="warn" aria-labelledby="warnTitle">
-    <h2 id="warnTitle">Te pasas de tu número</h2>
+    <h2 id="warnTitle">Te pasas del Fair-play total</h2>
     <p class="dlgtext" id="warnText"></p>
     <div class="dlgbar">
       <button class="btn ghost" id="warnNo" type="button">Cancelar</button>
@@ -360,16 +420,16 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
       <span class="num" id="total">0</span>
     </div>
     <div class="goal">
-      <label for="goal">Mi número</label>
-      <input id="goal" type="text" inputmode="decimal" placeholder="Escribe el número" autocomplete="off">
+      <label for="goal">Fair-play total</label>
+      <input id="goal" type="text" inputmode="decimal" placeholder="Escribe el importe" autocomplete="off">
     </div>
     <div class="diff" aria-live="polite">
       <span class="label" id="diffLabel">Diferencia</span>
       <span class="dnum" id="diff">—</span>
     </div>
     <div class="goal">
-      <label for="limit">Límite por número</label>
-      <input id="limit" type="text" inputmode="decimal" placeholder="Sin límite" autocomplete="off">
+      <label for="limit">Máximo salarial</label>
+      <input id="limit" type="text" inputmode="decimal" placeholder="Sin máximo" autocomplete="off">
     </div>
     <div class="limitnote" id="limitnote" aria-live="polite"></div>
     <div class="goal budget">
@@ -389,6 +449,10 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
     <button class="btn ghost" id="clear" type="button">Vaciar todo</button>
   </div>
   <p class="seasonnote" id="seasonnote" role="status"></p>
+  <section class="panel moves" aria-labelledby="objsTitle">
+    <div class="movhead"><h2 id="objsTitle">Objetivos de la directiva</h2><button class="link" id="teamChange" type="button">Cambiar equipo</button></div>
+    <div id="objsBody"></div>
+  </section>
   <section class="panel moves" aria-labelledby="movTitle">
     <div class="movhead">
       <h2 id="movTitle">Movimientos</h2>
@@ -417,7 +481,7 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
     <p class="finnote" id="finNote" role="status"></p>
     <p class="fincredit">Datos de SoFIFA.</p>
   </section>
-  <p class="hint">Pulsa Intro para pasar a la siguiente fila. Para decimales usa la coma (por ejemplo 12,50). Toca el círculo de la izquierda de una fila para ponerle color. El tiempo restante puedes escribirlo como “5 meses” o “1 año y 3 meses” (un número solo cuenta como meses) y no afecta a ninguna suma. Los botones “Pasar 1 mes” y “Pasar 2 meses” bajan ese tiempo a todos. Con el + de cada fila puedes poner una imagen, y arriba puedes poner otra más grande. Al añadir un jugador te pide su nombre y lo que cuesta (se resta del presupuesto de traspaso); al quitarlo te pide por cuánto sale (se suma). Todo queda apuntado en Movimientos. Puedes escribir los importes como 2.500.000, 2,5M o 500k. Con las flechas ▲ ▼ mueves un jugador hacia arriba o hacia abajo. “Finalizar temporada” te pregunta en qué puesto has quedado y pone “Mi número” y “Límite por número” según tu posición. Si marcas la casilla que hay junto al tiempo de un jugador, se quita solo cuando su contrato llegue a 0 (con los botones de pasar meses) y queda en Movimientos con precio 0. En el buscador de jugadores puedes filtrar por nombre, posición, liga, equipo, nacionalidad y valoración, y al tocar un jugador se añade como una fila nueva. “Finalizar partido” abre el campo para poner tu once, el resultado y los goleadores; con el ⓘ junto a cada nombre ves sus estadísticas. La rueda ⚙ de arriba cambia los colores y los botones.</p>
+  <p class="hint">Pulsa Intro para pasar a la siguiente fila. Para decimales usa la coma (por ejemplo 12,50). Toca el círculo de la izquierda de una fila para ponerle color. El tiempo restante puedes escribirlo como “5 meses” o “1 año y 3 meses” (un número solo cuenta como meses) y no afecta a ninguna suma. Los botones “Pasar 1 mes” y “Pasar 2 meses” bajan ese tiempo a todos. Con el + de cada fila puedes poner una imagen, y arriba puedes poner otra más grande. Al añadir un jugador te pide su nombre y lo que cuesta (se resta del presupuesto de traspaso); al quitarlo te pide por cuánto sale (se suma). Todo queda apuntado en Movimientos. Puedes escribir los importes como 2.500.000, 2,5M o 500k. Con las flechas ▲ ▼ mueves un jugador hacia arriba o hacia abajo. “Finalizar temporada” te pregunta en qué puesto has quedado y pone el Fair-play total y el Máximo salarial según tu posición. Si marcas la casilla que hay junto al tiempo de un jugador, se quita solo cuando su contrato llegue a 0 (con los botones de pasar meses) y queda en Movimientos con precio 0. En el buscador de jugadores puedes filtrar por nombre, posición, liga, equipo, nacionalidad y valoración, y al tocar un jugador se añade como una fila nueva. “Finalizar partido” abre el campo para poner tu once, el resultado y los goleadores; con el ⓘ junto a cada nombre ves sus estadísticas. La rueda ⚙ de arriba cambia los colores y los botones. Al abrir la página te pregunta qué equipo eres, y al finalizar la temporada marcas qué objetivos de la directiva has cumplido.</p>
 </main>
 
 <script>
@@ -443,11 +507,11 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
     if (L === null){ n.textContent = ''; return; }
     if (blocked > 0){
       n.classList.add('warn');
-      n.textContent = 'Solo puedes pasar el límite una vez. Los números de más no se suman: cámbialos o bórralos.';
+      n.textContent = 'Solo puedes pasar el Máximo salarial una vez. Los salarios de más no se suman: cámbialos o bórralos.';
     } else if (used === 1){
-      n.textContent = 'Ya usaste el único número que podías pasar de ' + fmt.format(L) + '.';
+      n.textContent = 'Ya usaste la excepción: un salario por encima del Máximo salarial (' + fmt.format(L) + ').';
     } else {
-      n.textContent = 'Puedes pasar de ' + fmt.format(L) + ' una sola vez.';
+      n.textContent = 'Un solo salario puede pasar del Máximo salarial (' + fmt.format(L) + ').';
     }
   }
   var goalEl = document.getElementById('goal');
@@ -511,6 +575,7 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
     lastSum = sum;
     updateDiff();
     renderMoves();
+    renderObjs();
   }
 
   var COLORS = [['yellow','Amarillo'],['green','Verde'],['red','Rojo'],['blue','Azul'],['purple','Morado'],['orange','Naranja']];
@@ -862,7 +927,7 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
   var warnEl = document.getElementById('warn'), warnCb = null;
   function warnOver(cb){
     var g = parse(goalEl.value), d = Math.round((lastSum - g) * 1e8) / 1e8;
-    document.getElementById('warnText').textContent = 'El total pasa a ser ' + fmt.format(lastSum) + ' y tu número es ' + fmt.format(g) + ': te pasas por ' + fmt.format(d) + '. Si cancelas, se deshace el cambio.';
+    document.getElementById('warnText').textContent = 'El total pasa a ser ' + fmt.format(lastSum) + ' y tu Fair-play total es ' + fmt.format(g) + ': te pasas por ' + fmt.format(d) + '. Si cancelas, se deshace el cambio.';
     warnCb = cb;
     if (warnEl.showModal) warnEl.showModal(); else warnEl.setAttribute('open', '');
     document.getElementById('warnYes').focus();
@@ -900,7 +965,7 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
   function finishSeason(){
     askAmount({
       title: 'Finalizar temporada',
-      text: '¿En qué posición has quedado? Con eso se ponen “Mi número” y “Límite por número”.',
+      text: '¿En qué posición has quedado? Con eso se ponen el Fair-play total y el Máximo salarial.',
       amtLabel: 'Posición final (1 a 20)',
       ok: 'Aplicar',
       check: function(a){ return (a % 1 === 0 && a >= 1 && a <= 20) ? '' : 'Escribe un puesto entero entre 1 y 20.'; }
@@ -911,7 +976,8 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
       try { localStorage.setItem(GKEY, goalEl.value); localStorage.setItem(LKEY, limitEl.value); } catch (e) {}
       goalBefore = goalEl.value;
       update();
-      document.getElementById('seasonnote').textContent = 'Temporada finalizada en el puesto ' + pos + ': Mi número ' + fmt.format(big) + ' · Límite por número ' + fmt.format(small) + (extra ? ' (incluye el extra de 50.000 y 20.000 por quedar entre los 6 primeros).' : '.');
+      document.getElementById('seasonnote').textContent = 'Temporada finalizada en el puesto ' + pos + ': Fair-play total ' + fmt.format(big) + ' · Máximo salarial ' + fmt.format(small) + (extra ? ' (incluye el extra de 50.000 y 20.000 por quedar entre los 6 primeros).' : '.');
+      endSeason(pos);
     });
   }
   document.getElementById('season').addEventListener('click', finishSeason);
@@ -1526,6 +1592,239 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
   }
   renderMatches();
 
+  var OBJKEY = 'sumador-obj';
+  var OBJ = {
+    'Levante': [[
+      {t: 'Evita el descenso', k: 'rel'},
+      {t: 'Ficha a un valenciano', k: 'val'},
+      {t: 'Consigue ventas por un total de 5 millones', k: 'sales', amt: 5000000}
+    ]],
+    'Alavés': []
+  };
+  var st = {team: '', season: {}, mv: {}, hist: []};
+  try {
+    var so = JSON.parse(localStorage.getItem(OBJKEY) || 'null');
+    if (so && typeof so === 'object'){
+      st.team = so.team || ''; st.season = so.season || {}; st.mv = so.mv || {};
+      st.hist = Array.isArray(so.hist) ? so.hist : [];
+    }
+  } catch (e) {}
+  function saveSt(){ try { localStorage.setItem(OBJKEY, JSON.stringify(st)); } catch (e) {} }
+  function seasonNo(){ return st.season[st.team] || 1; }
+  function curObjs(){
+    var l = Object.prototype.hasOwnProperty.call(OBJ, st.team) ? OBJ[st.team] : [];
+    return l[seasonNo() - 1] || [];
+  }
+  function salesNow(){
+    var tot = 0;
+    for (var i = st.mv[st.team] || 0; i < moves.length; i++){ if (moves[i].t === 'sell') tot += moves[i].a; }
+    return Math.round(tot * 1e8) / 1e8;
+  }
+  function verdictOf(done, n){
+    if (!n) return null;
+    if (done === n) return {k: 'enc', t: '\ud83d\ude0d Directiva encantada'};
+    if (done === 0) return {k: 'eno', t: '\ud83d\ude21 Directiva muy enfadada'};
+    if (done * 2 >= n) return {k: 'con', t: '\ud83d\ude42 Directiva contenta'};
+    return {k: 'des', t: '\ud83d\ude15 Directiva descontenta'};
+  }
+
+  var objsBody = document.getElementById('objsBody');
+  function renderObjs(){
+    objsBody.textContent = '';
+    if (!st.team){ objsBody.appendChild(mk('p', 'movempty', 'Elige tu equipo para ver los objetivos.')); return; }
+    objsBody.appendChild(mk('p', 'objhead', st.team + ' · Temporada ' + seasonNo()));
+    var list = curObjs();
+    if (!list.length) objsBody.appendChild(mk('p', 'movempty', 'Aún no hay objetivos definidos para esta temporada.'));
+    list.forEach(function(o){
+      var el = mk('div', 'mv'), top = mk('div', 'mvtop');
+      top.appendChild(mk('span', 'kind pend', 'Pendiente'));
+      top.appendChild(mk('strong', null, o.t));
+      el.appendChild(top);
+      if (o.k === 'sales') el.appendChild(mk('div', 'det', 'Llevas ' + fmt.format(salesNow()) + ' de ' + fmt.format(o.amt) + ' en ventas esta temporada.'));
+      objsBody.appendChild(el);
+    });
+    if (st.hist.length){
+      objsBody.appendChild(mk('p', 'objhead', 'Temporadas anteriores'));
+      st.hist.slice().reverse().forEach(function(h){
+        var el = mk('div', 'mv');
+        el.appendChild(mk('strong', null, h.team + ' · Temporada ' + h.season + ' · Puesto ' + h.pos));
+        el.appendChild(mk('div', 'det', h.total ? h.done + ' de ' + h.total + ' objetivos · ' + h.verdict : 'Sin objetivos definidos'));
+        objsBody.appendChild(el);
+      });
+    }
+  }
+
+  var objEl = document.getElementById('obj'), objList = document.getElementById('objList'), objVerdict = document.getElementById('objVerdict');
+  var objCtx = null;
+  function objUpdate(){
+    var n = objCtx.list.length, done = objCtx.boxes.filter(function(b){ return b.checked; }).length;
+    var v = verdictOf(done, n);
+    objVerdict.className = 'verdict' + (v ? ' ' + v.k : '');
+    objVerdict.textContent = v ? v.t + ' (' + done + ' de ' + n + ')' : '';
+    objCtx.v = v; objCtx.done = done;
+  }
+  function endSeason(pos){
+    if (!st.team) return;
+    var list = curObjs(), sales = salesNow();
+    objCtx = {pos: pos, list: list, boxes: [], v: null, done: 0};
+    document.getElementById('objTitle').textContent = 'Objetivos de la directiva · ' + st.team + ' · Temporada ' + seasonNo();
+    document.getElementById('objPos').textContent = 'Has quedado en el puesto ' + pos + (pos >= 18 ? ' (zona de descenso)' : '') + '. Marca cuáles has cumplido.';
+    objList.textContent = '';
+    if (!list.length) objList.appendChild(mk('p', 'movempty', 'Aún no hay objetivos definidos para esta temporada.'));
+    list.forEach(function(o){
+      var lab = mk('label', 'objrow'), cb = document.createElement('input'), hint;
+      cb.type = 'checkbox';
+      if (o.k === 'rel'){ cb.checked = pos <= 17; hint = pos <= 17 ? 'Por tu puesto, te has salvado.' : 'Por tu puesto, has descendido.'; }
+      else if (o.k === 'sales'){ cb.checked = sales >= o.amt; hint = 'Ventas de la temporada: ' + fmt.format(sales) + ' de ' + fmt.format(o.amt) + '.'; }
+      else hint = 'Márcalo tú.';
+      cb.addEventListener('change', objUpdate);
+      objCtx.boxes.push(cb);
+      var txt = mk('span');
+      txt.appendChild(mk('b', null, o.t)); txt.appendChild(mk('small', null, hint));
+      lab.appendChild(cb); lab.appendChild(txt);
+      objList.appendChild(lab);
+    });
+    objUpdate();
+    openDlg(objEl);
+  }
+  document.getElementById('objNo').addEventListener('click', function(){ objEl.close(); });
+  document.getElementById('objSave').addEventListener('click', function(){
+    if (!objCtx) return;
+    var team = st.team, msg = objCtx.v ? objCtx.v.t : '';
+    st.hist.push({team: team, season: seasonNo(), pos: objCtx.pos, done: objCtx.done, total: objCtx.list.length, verdict: msg});
+    st.season[team] = seasonNo() + 1;
+    st.mv[team] = moves.length;
+    saveSt();
+    objCtx = null;
+    objEl.close();
+    renderObjs();
+    var note = document.getElementById('seasonnote');
+    note.textContent = note.textContent + (msg ? ' ' + msg + '.' : '');
+  });
+
+  var teamEl = document.getElementById('team'), teamBtns = document.getElementById('teamBtns');
+  Object.keys(OBJ).forEach(function(t){
+    var b = mk('button', 'btn', t); b.type = 'button';
+    b.addEventListener('click', function(){ st.team = t; saveSt(); teamEl.close(); renderObjs(); });
+    teamBtns.appendChild(b);
+  });
+  teamEl.addEventListener('cancel', function(e){ if (!st.team) e.preventDefault(); });
+  var teamOther = document.getElementById('teamOther'), teamName = document.getElementById('teamName'), teamErr = document.getElementById('teamErr');
+  var otherBtn = mk('button', 'btn', 'Otro equipo'); otherBtn.type = 'button';
+  otherBtn.addEventListener('click', function(){ teamOther.hidden = false; teamErr.textContent = ''; teamName.focus(); });
+  teamBtns.appendChild(otherBtn);
+  function teamPick(){
+    var nm = teamName.value.trim();
+    if (!nm){ teamErr.textContent = 'Escribe el nombre de tu equipo.'; teamName.focus(); return; }
+    st.team = nm; saveSt(); teamEl.close(); renderObjs();
+  }
+  document.getElementById('teamOk').addEventListener('click', teamPick);
+  teamName.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); teamPick(); } });
+  function openTeam(){
+    var known = Object.prototype.hasOwnProperty.call(OBJ, st.team);
+    teamOther.hidden = known || !st.team;
+    teamName.value = (st.team && !known) ? st.team : '';
+    teamErr.textContent = '';
+    openDlg(teamEl);
+    if (!st.team) return;
+    if (!known){ teamName.focus(); return; }
+    for (var i = 0; i < teamBtns.children.length; i++){ if (teamBtns.children[i].textContent === st.team) teamBtns.children[i].focus(); }
+  }
+  document.getElementById('teamChange').addEventListener('click', openTeam);
+  renderObjs();
+  setTimeout(function(){ if (tutHidden()) openTeam(); else openTut(openTeam); }, 0);
+
+  var TUT = [
+    {t: 'Bienvenido', p: [
+      'Esta aplicación sirve para gestionar la plantilla de tu modo carrera y controlar su economía: los contratos, los fichajes, las ventas, los partidos y las estadísticas de cada jugador. Todo está en un mismo sitio y los cálculos se hacen solos cuando escribes o cambias datos.',
+      'Con “Siguiente” vas pasando los puntos y con “Omitir tutorial” lo cierras. Cuando quieras volver a verlo, pulsa “Mostrar tutorial”, arriba del todo. Si no quieres que salga cada vez que abres la página, marca “No mostrar al abrir la página”.'
+    ]},
+    {t: 'Plantilla y control salarial', p: [
+      'La tabla principal contiene a todos tus jugadores. En cada fila escribes el nombre, el salario semanal (columna Número) y el tiempo restante de contrato. El programa suma todos los salarios y los muestra en la zona del Total, junto con el número de fichas y el salario medio de la plantilla.',
+      'Debajo del total hay dos casillas: el Fair-play total, que es el límite global de salarios semanales que puede asumir la plantilla, y el Máximo salarial, que es lo máximo que puede cobrar un futbolista. La zona “Diferencia” te dice cuánto margen te queda (“Te faltan”) o cuánto te pasas (“Te pasas por”) del Fair-play total. Si con un cambio te pasas, salta un aviso: Aceptar lo deja así y la diferencia sale en rojo; Cancelar deshace el cambio.',
+      'Solo un jugador puede superar el Máximo salarial (la excepción salarial). Su fila se marca con una rayita azul y el programa no te deja escribir un segundo salario por encima. Un salario exactamente igual al Máximo salarial no gasta la excepción.'
+    ]},
+    {t: 'Organización de los jugadores', p: [
+      'Cada futbolista tiene su propia fila. El círculo de la izquierda cambia el color de la fila para clasificar a los jugadores, y las flechas ▲ ▼ suben o bajan la fila para ordenar la plantilla a tu gusto.',
+      'El + de la derecha añade una foto al jugador, y con “Añadir imagen arriba” puedes poner una imagen general en la parte superior de la página. Al escribir, pulsa Intro para pasar a la siguiente fila (en la última, se añade un jugador nuevo). El botón ⓘ junto al nombre abre las estadísticas del futbolista.'
+    ]},
+    {t: 'Fichajes, ventas y presupuesto', p: [
+      'El Presupuesto de traspaso (debajo del Máximo salarial) es independiente del Fair-play total. Al añadir un jugador con “Añadir fila”, con Intro en la última fila o desde el buscador, la aplicación te pide su nombre y el precio de compra: el importe se resta del presupuesto y aparece una fila nueva para su salario y su contrato.',
+      'Al quitar un jugador con la × de su fila, te pide el importe por el que sale del club y esa cantidad se suma al presupuesto. Puedes escribir los importes completos (2.500.000) o abreviados (2,5M o 500k); para los decimales usa la coma. Si te pasas del presupuesto, te avisa.'
+    ]},
+    {t: 'Historial de movimientos', p: [
+      'Todas las operaciones de mercado quedan apuntadas en Movimientos: los fichajes (lo que costaron), las ventas (por cuánto salieron) y las salidas por fin de contrato (con precio 0), siempre con el salario del jugador. Los más recientes salen arriba.',
+      'El botón “Borrar historial” te pide pulsar dos veces antes de borrar nada.'
+    ]},
+    {t: 'Gestión de contratos', p: [
+      'El tiempo restante se escribe en meses o en años: “5 meses”, “1 año”, “1 año y 3 meses”, o un número solo, que cuenta como meses. No afecta a las sumas de salarios ni al presupuesto.',
+      'Junto al tiempo aparece un aviso de color: amarillo cuando queda un año o menos y rojo cuando quedan seis meses o menos. “Pasar 1 mes” y “Pasar 2 meses” bajan ese tiempo a todos los jugadores a la vez. Si marcas la casilla que hay junto al tiempo de un jugador, se quita solo de la plantilla cuando su contrato llega a 0 con esos botones, y queda en Movimientos con precio 0.'
+    ]},
+    {t: 'Finalizar temporada', p: [
+      'Al terminar la temporada pulsa “Finalizar temporada”. La aplicación te pregunta en qué posición has quedado (de 1 a 20) y pone el Fair-play total y el Máximo salarial de la siguiente campaña según la tabla de límites.',
+      'Si quedas entre los 6 primeros (clasificación europea), recibes un extra de 50.000 en el Fair-play total y de 20.000 en el Máximo salarial. Después se abre la ventana de objetivos de la directiva, que se explica en el siguiente punto.'
+    ]},
+    {t: 'Equipo y objetivos de la directiva', p: [
+      'Después de este tutorial, la página te pregunta qué equipo eres: Levante, Alavés u Otro equipo (escribes su nombre; no tiene objetivos fijos). Con “Cambiar equipo”, en la sección Objetivos de la directiva, puedes cambiarlo cuando quieras.',
+      'Los objetivos de Levante en la temporada 1 son: evitar el descenso, fichar a un valenciano y conseguir ventas por un total de 5 millones. La sección te va enseñando cuánto llevas vendido esta temporada.',
+      'Al finalizar la temporada marcas cuáles has cumplido (el descenso y las ventas vienen sugeridos, pero puedes cambiarlos). Si cumples los 3, la directiva está encantada; con 2, contenta; con 1, descontenta; y con ninguno, muy enfadada. Al pulsar “Terminar temporada” el resultado queda guardado y empiezas la siguiente.'
+    ]},
+    {t: 'Registro de partidos', p: [
+      'El botón “Finalizar partido” abre el campo de fútbol. Elige la formación y completa el once titular tocando los círculos con + para escoger a los futbolistas de tu tabla; el círculo de abajo es el portero. Escribe los goles de tu equipo y del rival, elige en el desplegable quién marcó y pulsa “Añadir gol” por cada gol. Cuando esté todo, pulsa “Guardar partido”, o “Cancelar” si no quieres guardarlo.',
+      'La formación y el último once se quedan guardados para el siguiente partido.'
+    ]},
+    {t: 'Estadísticas individuales', p: [
+      'La aplicación usa los partidos guardados para llevar las estadísticas de cada jugador. Solo cuenta como partido jugado cuando aparece en el once inicial; entrar desde el banquillo no cuenta. Los goles salen de los goleadores que apuntas al guardar el partido, y en los porteros también se cuentan las porterías a cero (cuando el rival no marca).',
+      'Pulsa el ⓘ junto al nombre de un jugador, o su nombre en el campo, para ver sus estadísticas acumuladas.'
+    ]},
+    {t: 'Historial de partidos', p: [
+      'Los partidos guardados salen en la sección Partidos, con el resultado, la fecha y los goleadores. Puedes borrar un partido con su botón “Borrar” (pide confirmación); al borrarlo, también deja de contar en las estadísticas de los jugadores.'
+    ]},
+    {t: 'Buscador de jugadores', p: [
+      'El buscador tiene una base de datos de futbolistas de SoFIFA. Puedes filtrar por nombre, posición, liga, equipo, nacionalidad y valoración mínima y máxima, y “Limpiar filtros” los borra todos. Cada resultado muestra su valoración, sus posiciones, su nacionalidad y su club.',
+      'Al tocar un jugador te pide su precio de compra y, al aceptar, se añade como una fila nueva y se resta del presupuesto. Con la × de la derecha lo quitas de la lista, y con “Recuperar quitados” eliges cuáles vuelven.'
+    ]},
+    {t: 'Personalización visual', p: [
+      'La rueda ⚙ de arriba permite cambiar los dos colores principales, la inclinación de la diagonal, dónde se corta, las esquinas de los botones y su estilo. “Restablecer” vuelve a los ajustes originales y no toca ningún dato deportivo ni económico.'
+    ]},
+    {t: 'Guardado de información', p: [
+      'La aplicación guarda todo en el almacenamiento del navegador: plantilla, salarios, presupuesto, contratos, movimientos, partidos, estadísticas, objetivos y ajustes. Al volver a abrir la página desde el mismo navegador y dispositivo, sigue todo como lo dejaste. Los datos no se sincronizan entre dispositivos ni navegadores, así que evita borrar los datos del sitio.',
+      'En resumen: aquí tienes en un solo lugar la plantilla, la economía, el mercado, los contratos, los partidos y las estadísticas de tu modo carrera.'
+    ]}
+  ];
+  var TKEY = 'sumador-tutorial-ocultar';
+  var tutEl = document.getElementById('tut'), tutBody = document.getElementById('tutBody'), tutHide = document.getElementById('tutHide');
+  var tutIdx = 0, tutThen = null;
+  function tutHidden(){ try { return localStorage.getItem(TKEY) === '1'; } catch (e) { return false; } }
+  function renderTut(){
+    var s = TUT[tutIdx];
+    document.getElementById('tutStep').textContent = 'Punto ' + (tutIdx + 1) + ' de ' + TUT.length;
+    document.getElementById('tutTitle').textContent = s.t;
+    document.getElementById('tutFill').style.width = ((tutIdx + 1) / TUT.length * 100) + '%';
+    tutBody.textContent = '';
+    s.p.forEach(function(t){ tutBody.appendChild(mk('p', null, t)); });
+    document.getElementById('tutPrev').hidden = tutIdx === 0;
+    document.getElementById('tutNext').textContent = tutIdx === TUT.length - 1 ? 'Terminar' : 'Siguiente';
+    tutEl.scrollTop = 0;
+  }
+  function openTut(then){
+    tutIdx = 0; tutThen = then || null;
+    tutHide.checked = tutHidden();
+    renderTut();
+    openDlg(tutEl);
+  }
+  document.getElementById('tutNext').addEventListener('click', function(){
+    if (tutIdx < TUT.length - 1){ tutIdx++; renderTut(); } else tutEl.close();
+  });
+  document.getElementById('tutPrev').addEventListener('click', function(){ if (tutIdx > 0){ tutIdx--; renderTut(); } });
+  document.getElementById('tutOmit').addEventListener('click', function(){ tutEl.close(); });
+  tutEl.addEventListener('close', function(){
+    try { localStorage.setItem(TKEY, tutHide.checked ? '1' : ''); } catch (e) {}
+    var cb = tutThen; tutThen = null;
+    if (cb) cb();
+  });
+  document.getElementById('tutOpen').addEventListener('click', function(){ openTut(null); });
+
   function moveRow(i, dir, which){
     var j = i + dir;
     if (j < 0 || j >= rows.length) return;
@@ -1578,7 +1877,7 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
               v.value = rows[i].v;
               var nt = document.getElementById('limitnote');
               nt.className = 'limitnote warn';
-              nt.textContent = 'No puedes: ya pasaste el límite de ' + fmt.format(L) + ' una vez. Cambia o borra ese número primero.';
+              nt.textContent = 'No puedes: ya usaste la excepción del Máximo salarial (' + fmt.format(L) + '). Cambia o borra ese salario primero.';
               return;
             }
           }
