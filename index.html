@@ -275,6 +275,14 @@ dialog.wide{width:min(94vw,480px); max-height:92vh; overflow:auto}
 .tutskip input{width:18px; height:18px; padding:0; margin:0 8px 0 0; flex:none; accent-color:var(--accent)}
 #tut .dlgbar{flex-wrap:wrap}
 #tutOmit{margin-right:auto}
+.benchh{margin:10px 0 6px; font-size:.95rem; font-weight:700}
+.bench{display:flex; justify-content:space-between; gap:8px; margin-bottom:6px}
+.bench .slotw{position:static; transform:none; flex:1; min-width:0}
+.bench .slotc{border-color:var(--muted); background:var(--hover); color:var(--ink)}
+.bench .slotc.on{background:var(--grad); color:var(--on); border-color:transparent}
+.bench .slotn{background:var(--hover); color:var(--ink); max-width:100%}
+.bench .slotc:focus-visible,.bench .slotn:focus-visible{outline-color:var(--accent)}
+.movhead{flex-wrap:wrap}
 .stats{margin:10px 2px 0; color:var(--muted); font-size:.92rem; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap}
 .bar{display:flex; gap:10px; margin-top:18px; flex-wrap:wrap}
 button.btn{
@@ -311,6 +319,14 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
       <button class="btn ghost" id="tutOmit" type="button">Omitir tutorial</button>
       <button class="btn ghost" id="tutPrev" type="button">Anterior</button>
       <button class="btn" id="tutNext" type="button">Siguiente</button>
+    </div>
+  </dialog>
+  <dialog id="rstS" aria-labelledby="rstSTitle">
+    <h2 id="rstSTitle">¿Restablecer todas las temporadas?</h2>
+    <p class="dlgtext">Se borrará el historial de temporadas y volverás a la temporada 1 con los objetivos del principio; las ventas también vuelven a contar desde cero. No se toca la plantilla, el presupuesto ni los partidos.</p>
+    <div class="dlgbar">
+      <button class="btn ghost" id="rstSNo" type="button">Cancelar</button>
+      <button class="btn" id="rstSYes" type="button">Restablecer</button>
     </div>
   </dialog>
   <dialog id="team" aria-labelledby="teamTitle">
@@ -354,6 +370,8 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
       <div class="cc"></div><div class="box1"></div><div class="box2"></div>
       <div class="slots" id="slots"></div>
     </div>
+    <h3 class="benchh">Cambios (hasta 5; si haces menos, deja los demás vacíos)</h3>
+    <div class="bench" id="bench"></div>
     <p class="dlgtext">Toca un círculo con + para poner a un jugador de tu tabla. Toca su nombre para ver sus estadísticas.</p>
     <div class="mres">
       <label class="finf"><span>Mi equipo (goles)</span><input id="mMy" type="number" inputmode="numeric" min="0" value="0"></label>
@@ -450,7 +468,7 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
   </div>
   <p class="seasonnote" id="seasonnote" role="status"></p>
   <section class="panel moves" aria-labelledby="objsTitle">
-    <div class="movhead"><h2 id="objsTitle">Objetivos de la directiva</h2><button class="link" id="teamChange" type="button">Cambiar equipo</button></div>
+    <div class="movhead"><h2 id="objsTitle">Objetivos de la directiva</h2><div class="topbtns"><button class="link" id="seasonsReset" type="button">Restablecer temporadas</button><button class="link" id="teamChange" type="button">Cambiar equipo</button></div></div>
     <div id="objsBody"></div>
   </section>
   <section class="panel moves" aria-labelledby="movTitle">
@@ -1150,7 +1168,23 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
     {n:'M. Damar', r:73, p:['MCO','MC'], t:'VfL Wolfsburg', c:'2026 ~ 2031'},
     {n:'M. Rasmussen', r:73, p:['MC','MCO','MCD'], t:'FC St. Pauli', c:'2026 ~ 2029'},
     {n:'J. Fujita', r:73, p:['MCO','MC','MCD'], t:'FC St. Pauli', c:'2025 ~ 2030'},
-    {n:'B. Atik', r:73, p:['EI','MCO','MI','MC'], t:'1. FC Magdeburg', c:'2021 ~ 2029'}
+    {n:'B. Atik', r:73, p:['EI','MCO','MI','MC'], t:'1. FC Magdeburg', c:'2021 ~ 2029'},
+    {n:'C. Echeverri', r:73, p:['MCO','MC','DC'], t:'SL Benfica', c:'hasta 30 jun 2027', l:'Manchester City'},
+    {n:'Cláudio Ramos', r:73, p:['POR'], t:'FC Porto', c:'2020 ~ 2027'},
+    {n:'D. Prpić', r:73, p:['DFC'], t:'FC Porto', c:'2025 ~ 2030'},
+    {n:'Chiquinho', r:73, p:['MI','EI','ED','MD'], t:'Alverca', c:'2025 ~ 2028'},
+    {n:'Joan Jordán', r:73, p:['MCD','MC'], t:'Estrela da Amadora', c:'2026 ~ 2028'},
+    {n:'A. Marcus', r:73, p:['MD','ED','MCO','MC'], t:'Estrela da Amadora', c:'2025 ~ 2028'},
+    {n:'Vinícius Lopes', r:73, p:['ED','EI','DC','MD','MI'], t:'Santa Clara', c:'2024 ~ 2029'},
+    {n:'Fran Navarro', r:73, p:['DC'], t:'Sporting Clube de Braga', c:'2025 ~ 2029'},
+    {n:'Sergio Barcia', r:73, p:['DFC'], t:'Sporting Clube de Braga', c:'2026 ~ 2030'},
+    {n:'Dinis Pinto', r:73, p:['LD'], t:'Moreirense FC', c:'2023 ~ 2027'},
+    {n:'Javi Sánchez', r:73, p:['DFC'], t:'FC Arouca', c:'2026 ~ 2027'},
+    {n:'N. Djouahra', r:73, p:['MI','MD','EI','ED'], t:'FC Arouca', c:'2025 ~ 2027'},
+    {n:'Tiago Esgaio', r:73, p:['LD','LI','DFC'], t:'FC Arouca', c:'2024 ~ 2029'},
+    {n:'T. Fukui', r:73, p:['MC','MCO','MCD'], t:'FC Arouca', c:'2024 ~ 2028'},
+    {n:'Juan Soriano', r:73, p:['POR'], t:'Academico Viseu', c:'2026 ~ 2027'},
+    {n:'Gil Dias', r:73, p:['MD','ED','LD'], t:'Famalicão', c:'2024 ~ 2027'}
   ];
   DB.sort(function(a, b){ return b.r - a.r || a.n.localeCompare(b.n, 'es'); });
 
@@ -1161,7 +1195,8 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
     'Austria (Bundesliga)': ['FC Red Bull Salzburg','SK Sturm Graz','LASK Linz','SK Rapid','FK Austria Wien'],
     'Alemania (Bundesliga y 2. Bundesliga)': ['RB Leipzig','1. FC Kaiserslautern','VfL Bochum 1848','Hertha BSC','1. FC Nürnberg','VfL Wolfsburg','FC St. Pauli','1. FC Magdeburg'],
     'Italia (Serie A y Serie B)': ['Sassuolo','Cremonese'],
-    'Rumanía (liga)': ['Corvinul Hunedoara']
+    'Rumanía (liga)': ['Corvinul Hunedoara'],
+    'Portugal (Primeira Liga)': ['SL Benfica','FC Porto','Alverca','Estrela da Amadora','Santa Clara','Sporting Clube de Braga','Moreirense FC','FC Arouca','Academico Viseu','Famalicão']
   };
   var TEAM_LG = {};
   Object.keys(LEAGUES).forEach(function(k){ LEAGUES[k].forEach(function(t){ TEAM_LG[t] = k; }); });
@@ -1207,6 +1242,16 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
     'Suecia': ['A. Bernhardsson']
   };
   var NO_NAT = 'Sin dato', natOf = {};
+  var NAT_MORE = {
+    'España': ['Joan Jordán','Fran Navarro','Sergio Barcia','Javi Sánchez','Juan Soriano'],
+    'Argentina': ['C. Echeverri'],
+    'Portugal': ['Cláudio Ramos','Chiquinho','Dinis Pinto','Tiago Esgaio','Gil Dias'],
+    'Croacia': ['D. Prpić'],
+    'Nigeria': ['A. Marcus'],
+    'Brasil': ['Vinícius Lopes'],
+    'Japón': ['T. Fukui']
+  };
+  Object.keys(NAT_MORE).forEach(function(c){ NAT_MORE[c].forEach(function(n){ natOf[n] = c; }); });
   Object.keys(NAT_GROUPS).forEach(function(c){ NAT_GROUPS[c].forEach(function(n){ natOf[n] = c; }); });
   DB.forEach(function(p){ p.g = TEAM_LG[p.t] || 'Otras ligas'; p.nat = natOf[p.n] || ''; });
 
@@ -1447,9 +1492,10 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
   mForm.addEventListener('change', function(){ renderPitch(); });
 
   function statsOf(id){
-    var s = {pj: 0, g: 0, gkp: 0, cs: 0};
+    var s = {pj: 0, ti: 0, sb: 0, g: 0, gkp: 0, cs: 0};
     matches.forEach(function(m){
-      if (m.lineup.indexOf(id) > -1) s.pj++;
+      if (m.lineup.indexOf(id) > -1){ s.pj++; s.ti++; }
+      else if ((m.subs || []).indexOf(id) > -1){ s.pj++; s.sb++; }
       m.goals.forEach(function(g){ if (g === id) s.g++; });
       if (m.gk === id){ s.gkp++; if (m.rv === 0) s.cs++; }
     });
@@ -1463,6 +1509,8 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
       var t = mk('div', 'tile'); t.appendChild(mk('b', null, String(val))); t.appendChild(mk('span', null, label)); grid.appendChild(t);
     }
     tile('Partidos jugados', s.pj);
+    tile('De titular', s.ti);
+    tile('Desde el banquillo', s.sb);
     tile('Goles', s.g);
     var keeper = s.gkp > 0 || DB.some(function(p){ return p.n === name && p.p.indexOf('POR') > -1; });
     if (keeper) tile('Porterías a cero', s.cs);
@@ -1483,7 +1531,7 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
   function fillScorers(){
     var cur = mScorer.value;
     mScorer.textContent = '';
-    var placed = lineup.filter(Boolean).map(rowById).filter(Boolean);
+    var placed = lineup.concat(subs).filter(Boolean).map(rowById).filter(Boolean);
     placed.forEach(function(r){
       var o = document.createElement('option'); o.value = r.id; o.textContent = nameOf(r); mScorer.appendChild(o);
     });
@@ -1508,22 +1556,22 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
       }
       slotsEl.appendChild(w);
     });
-    mGoals = mGoals.filter(function(id){ return lineup.indexOf(id) > -1; });
-    renderGoals(); fillScorers(); saveOnce();
+    mGoals = mGoals.filter(function(id){ return lineup.indexOf(id) > -1 || subs.indexOf(id) > -1; });
+    renderBench(); renderGoals(); fillScorers(); saveOnce();
   }
 
   function openPick(slot){
     pickList.textContent = '';
-    var placed = {}, cur = lineup[slot];
-    lineup.forEach(function(id, i){ if (id && i !== slot) placed[id] = true; });
+    var placed = {}, all = lineup.concat(subs), cur = all[slot];
+    all.forEach(function(id, i){ if (id && i !== slot) placed[id] = true; });
     function item(label, fn){
       var b = mk('button', 'pickb', label); b.type = 'button';
       b.addEventListener('click', function(){ pickEl.close(); fn(); renderPitch(); });
       pickList.appendChild(b);
     }
-    if (cur) item('Quitar del campo', function(){ lineup[slot] = null; });
+    if (cur) item(slot < 11 ? 'Quitar del campo' : 'Quitar de los cambios', function(){ put(slot, null); });
     var avail = rows.filter(function(r){ return nameOf(r) && !placed[r.id]; });
-    avail.forEach(function(r){ item(nameOf(r) + (r.id === cur ? '  (actual)' : ''), function(){ lineup[slot] = r.id; }); });
+    avail.forEach(function(r){ item(nameOf(r) + (r.id === cur ? '  (actual)' : ''), function(){ put(slot, r.id); }); });
     if (!avail.length && !cur) pickList.appendChild(mk('p', 'movempty', 'No hay jugadores con nombre en la tabla.'));
     openDlg(pickEl);
   }
@@ -1532,7 +1580,7 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
   document.getElementById('matchBtn').addEventListener('click', function(){
     rows.forEach(function(r){ if (!r.id) r.id = uid(); });
     save();
-    mGoals = []; mMy.value = '0'; mRv.value = '0'; mErr.textContent = '';
+    mGoals = []; subs = [null, null, null, null, null]; mMy.value = '0'; mRv.value = '0'; mErr.textContent = '';
     renderPitch();
     openDlg(mEl);
   });
@@ -1552,9 +1600,11 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
     if (mGoals.length > my){ mErr.textContent = 'Hay más goleadores que goles de tu equipo.'; return; }
     var names = {};
     ids.forEach(function(id){ names[id] = nameOf(rowById(id)); });
+    var sids = subs.filter(function(id){ return id && rowById(id); });
+    sids.forEach(function(id){ names[id] = nameOf(rowById(id)); });
     var gk = lineup[0] && rowById(lineup[0]) ? lineup[0] : null;
     save();
-    matches.push({d: Date.now(), my: my, rv: rv, lineup: ids, gk: gk, goals: mGoals.slice(), names: names});
+    matches.push({d: Date.now(), my: my, rv: rv, lineup: ids, subs: sids, gk: gk, goals: mGoals.slice(), names: names});
     saveMatches(); saveOnce();
     mEl.close();
     renderMatches();
@@ -1584,7 +1634,8 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
         var cnt = {};
         m.goals.forEach(function(id){ var nm = (m.names && m.names[id]) || '?'; cnt[nm] = (cnt[nm] || 0) + 1; });
         var gs = Object.keys(cnt).map(function(nm){ return nm + (cnt[nm] > 1 ? ' ×' + cnt[nm] : ''); });
-        var det = mk('div', 'det', (gs.length ? 'Goles: ' + gs.join(', ') : 'Sin goleadores apuntados') + (m.rv === 0 && m.gk ? ' · Portería a cero' : ''));
+        var sbn = (m.subs || []).map(function(id){ return (m.names && m.names[id]) || '?'; });
+        var det = mk('div', 'det', (gs.length ? 'Goles: ' + gs.join(', ') : 'Sin goleadores apuntados') + (m.rv === 0 && m.gk ? ' · Portería a cero' : '') + (sbn.length ? ' · Cambios: ' + sbn.join(', ') : ''));
         el.appendChild(top); el.appendChild(det);
         mtList.appendChild(el);
       })(matches[k], k);
@@ -1599,8 +1650,22 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
       {t: 'Ficha a un valenciano', k: 'val'},
       {t: 'Consigue ventas por un total de 5 millones', k: 'sales', amt: 5000000}
     ]],
-    'Alavés': []
+    'Alavés': [[
+      {t: 'Acaba en mitad de tabla', k: 'mid'},
+      {t: 'Ficha a 2 vascos', k: 'manual'},
+      {t: 'Vende a un mediocentro titular', k: 'manual'}
+    ]],
+    'Getafe': [[
+      {t: 'Llega a octavos de la Conference League', k: 'manual'},
+      {t: 'Ficha a un defensa', k: 'manual'},
+      {t: 'Acaba en mitad de tabla', k: 'mid'}
+    ]]
   };
+  function OBJ2(pos){
+    return pos <= 5
+      ? [{t: 'Llega a octavos de la Europa League', k: 'manual'}, {t: 'Clasifica a Europa', k: 'eu'}]
+      : [{t: 'Clasifica a Europa', k: 'eu'}, {t: 'Llega a semifinales de la Copa del Rey', k: 'manual'}];
+  }
   var st = {team: '', season: {}, mv: {}, hist: []};
   try {
     var so = JSON.parse(localStorage.getItem(OBJKEY) || 'null');
@@ -1612,8 +1677,14 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
   function saveSt(){ try { localStorage.setItem(OBJKEY, JSON.stringify(st)); } catch (e) {} }
   function seasonNo(){ return st.season[st.team] || 1; }
   function curObjs(){
-    var l = Object.prototype.hasOwnProperty.call(OBJ, st.team) ? OBJ[st.team] : [];
-    return l[seasonNo() - 1] || [];
+    if (!Object.prototype.hasOwnProperty.call(OBJ, st.team)) return [];
+    var n = seasonNo();
+    if (n === 2){
+      var prev = null;
+      st.hist.forEach(function(h){ if (h.team === st.team && h.season === 1) prev = h.pos; });
+      return prev == null ? [] : OBJ2(prev);
+    }
+    return OBJ[st.team][n - 1] || [];
   }
   function salesNow(){
     var tot = 0;
@@ -1634,6 +1705,7 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
     if (!st.team){ objsBody.appendChild(mk('p', 'movempty', 'Elige tu equipo para ver los objetivos.')); return; }
     objsBody.appendChild(mk('p', 'objhead', st.team + ' · Temporada ' + seasonNo()));
     var list = curObjs();
+    if (list.length && seasonNo() === 2) objsBody.appendChild(mk('p', 'det', 'Estos objetivos dependen de tu puesto en la temporada anterior.'));
     if (!list.length) objsBody.appendChild(mk('p', 'movempty', 'Aún no hay objetivos definidos para esta temporada.'));
     list.forEach(function(o){
       var el = mk('div', 'mv'), top = mk('div', 'mvtop');
@@ -1675,6 +1747,8 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
       var lab = mk('label', 'objrow'), cb = document.createElement('input'), hint;
       cb.type = 'checkbox';
       if (o.k === 'rel'){ cb.checked = pos <= 17; hint = pos <= 17 ? 'Por tu puesto, te has salvado.' : 'Por tu puesto, has descendido.'; }
+      else if (o.k === 'eu'){ cb.checked = pos <= 6; hint = cb.checked ? 'Por tu puesto, te has clasificado a Europa (puestos 1 a 6).' : 'Por tu puesto, no te has clasificado a Europa (puestos 1 a 6).'; }
+      else if (o.k === 'mid'){ cb.checked = pos >= 7 && pos <= 14; hint = cb.checked ? 'Por tu puesto, has acabado en mitad de tabla (puestos 7 a 14).' : 'Por tu puesto, no has acabado en mitad de tabla (puestos 7 a 14).'; }
       else if (o.k === 'sales'){ cb.checked = sales >= o.amt; hint = 'Ventas de la temporada: ' + fmt.format(sales) + ' de ' + fmt.format(o.amt) + '.'; }
       else hint = 'Márcalo tú.';
       cb.addEventListener('change', objUpdate);
@@ -1731,6 +1805,16 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
     for (var i = 0; i < teamBtns.children.length; i++){ if (teamBtns.children[i].textContent === st.team) teamBtns.children[i].focus(); }
   }
   document.getElementById('teamChange').addEventListener('click', openTeam);
+  var rstEl = document.getElementById('rstS');
+  document.getElementById('seasonsReset').addEventListener('click', function(){ openDlg(rstEl); });
+  document.getElementById('rstSNo').addEventListener('click', function(){ rstEl.close(); });
+  document.getElementById('rstSYes').addEventListener('click', function(){
+    st.season = {}; st.hist = []; st.mv = {};
+    Object.keys(OBJ).forEach(function(t){ st.mv[t] = moves.length; });
+    if (st.team) st.mv[st.team] = moves.length;
+    saveSt(); rstEl.close(); renderObjs();
+    document.getElementById('seasonnote').textContent = 'Temporadas restablecidas: vuelves a la temporada 1.';
+  });
   renderObjs();
   setTimeout(function(){ if (tutHidden()) openTeam(); else openTut(openTeam); }, 0);
 
@@ -1765,16 +1849,17 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
       'Si quedas entre los 6 primeros (clasificación europea), recibes un extra de 50.000 en el Fair-play total y de 20.000 en el Máximo salarial. Después se abre la ventana de objetivos de la directiva, que se explica en el siguiente punto.'
     ]},
     {t: 'Equipo y objetivos de la directiva', p: [
-      'Después de este tutorial, la página te pregunta qué equipo eres: Levante, Alavés u Otro equipo (escribes su nombre; no tiene objetivos fijos). Con “Cambiar equipo”, en la sección Objetivos de la directiva, puedes cambiarlo cuando quieras.',
-      'Los objetivos de Levante en la temporada 1 son: evitar el descenso, fichar a un valenciano y conseguir ventas por un total de 5 millones. La sección te va enseñando cuánto llevas vendido esta temporada.',
-      'Al finalizar la temporada marcas cuáles has cumplido (el descenso y las ventas vienen sugeridos, pero puedes cambiarlos). Si cumples los 3, la directiva está encantada; con 2, contenta; con 1, descontenta; y con ninguno, muy enfadada. Al pulsar “Terminar temporada” el resultado queda guardado y empiezas la siguiente.'
+      'Después de este tutorial, la página te pregunta qué equipo eres: Levante, Alavés, Getafe u Otro equipo (escribes su nombre; no tiene objetivos fijos). Con “Cambiar equipo”, en la sección Objetivos de la directiva, puedes cambiarlo cuando quieras.',
+      'Los objetivos de la temporada 1 de Levante son: evitar el descenso, fichar a un valenciano y conseguir ventas por un total de 5 millones. Los del Alavés son: acabar en mitad de tabla, fichar a 2 vascos y vender a un mediocentro titular. Los del Getafe son: llegar a octavos de la Conference League, fichar a un defensa y acabar en mitad de tabla. La sección te enseña los de tu equipo y, en Levante, cuánto llevas vendido esta temporada.',
+      'En la temporada 2 los objetivos de estos tres equipos dependen de cómo quedaste en la 1: si acabaste entre los 5 primeros, son llegar a octavos de la Europa League y clasificarte a Europa; si acabaste del puesto 6 para abajo, son clasificarte a Europa y llegar a semifinales de la Copa del Rey.',
+      'Al finalizar la temporada marcas cuáles has cumplido (el descenso, la mitad de tabla, las ventas y la clasificación a Europa vienen sugeridos, pero puedes cambiarlos). Si cumples los 3, la directiva está encantada; con 2, contenta; con 1, descontenta; y con ninguno, muy enfadada. Al pulsar “Terminar temporada” el resultado queda guardado y empiezas la siguiente. En la temporada 2 hay 2 objetivos: cumplir los 2 es directiva encantada, cumplir 1 es contenta y no cumplir ninguno es muy enfadada. Con “Restablecer temporadas” (pide confirmación) borras el historial de temporadas y vuelves a la temporada 1.'
     ]},
     {t: 'Registro de partidos', p: [
-      'El botón “Finalizar partido” abre el campo de fútbol. Elige la formación y completa el once titular tocando los círculos con + para escoger a los futbolistas de tu tabla; el círculo de abajo es el portero. Escribe los goles de tu equipo y del rival, elige en el desplegable quién marcó y pulsa “Añadir gol” por cada gol. Cuando esté todo, pulsa “Guardar partido”, o “Cancelar” si no quieres guardarlo.',
+      'El botón “Finalizar partido” abre el campo de fútbol. Elige la formación y completa el once titular tocando los círculos con + para escoger a los futbolistas de tu tabla; el círculo de abajo es el portero. Debajo del campo hay 5 círculos para los cambios: pon a los jugadores que entran desde el banquillo (si haces 4 o menos, deja los demás vacíos). Escribe los goles de tu equipo y del rival, elige en el desplegable quién marcó y pulsa “Añadir gol” por cada gol. Cuando esté todo, pulsa “Guardar partido”, o “Cancelar” si no quieres guardarlo.',
       'La formación y el último once se quedan guardados para el siguiente partido.'
     ]},
     {t: 'Estadísticas individuales', p: [
-      'La aplicación usa los partidos guardados para llevar las estadísticas de cada jugador. Solo cuenta como partido jugado cuando aparece en el once inicial; entrar desde el banquillo no cuenta. Los goles salen de los goleadores que apuntas al guardar el partido, y en los porteros también se cuentan las porterías a cero (cuando el rival no marca).',
+      'La aplicación usa los partidos guardados para llevar las estadísticas de cada jugador. Cuenta como partido jugado si el jugador es titular o si entra desde el banquillo, y su ficha separa cuántos fueron de titular y cuántos desde el banquillo. Los goles salen de los goleadores que apuntas al guardar el partido, y en los porteros también se cuentan las porterías a cero (cuando el rival no marca).',
       'Pulsa el ⓘ junto al nombre de un jugador, o su nombre en el campo, para ver sus estadísticas acumuladas.'
     ]},
     {t: 'Historial de partidos', p: [
@@ -1824,6 +1909,28 @@ button.btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
     if (cb) cb();
   });
   document.getElementById('tutOpen').addEventListener('click', function(){ openTut(null); });
+
+  var subs = [null, null, null, null, null];
+  var benchEl = document.getElementById('bench');
+  function put(i, v){ if (i < 11) lineup[i] = v; else subs[i - 11] = v; }
+  function renderBench(){
+    benchEl.textContent = '';
+    subs.forEach(function(id, k){
+      var r = id ? rowById(id) : null;
+      if (id && !r){ subs[k] = null; id = null; }
+      var w = mk('div', 'slotw');
+      var c = mk('button', 'slotc' + (r ? ' on' : ''), r ? initials(nameOf(r)) : '+'); c.type = 'button';
+      c.setAttribute('aria-label', r ? 'Cambiar a ' + nameOf(r) + ' (cambio ' + (k + 1) + ')' : 'Poner un jugador en el cambio ' + (k + 1));
+      c.addEventListener('click', function(){ openPick(11 + k); });
+      w.appendChild(c);
+      if (r){
+        var nm = mk('button', 'slotn', nameOf(r)); nm.type = 'button'; nm.title = 'Ver estadísticas';
+        nm.addEventListener('click', function(){ showStats(r.id); });
+        w.appendChild(nm);
+      }
+      benchEl.appendChild(w);
+    });
+  }
 
   function moveRow(i, dir, which){
     var j = i + dir;
